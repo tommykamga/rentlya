@@ -10,7 +10,7 @@ import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatCurrency, formatShortCurrency } from "@/lib/format";
+import { formatCurrency, formatShortCurrency, FALLBACK_UI_CURRENCY } from "@/lib/format";
 import SwipeableCard from "@/components/SwipeableCard";
 import {
   computeActionItems,
@@ -140,6 +140,7 @@ export default function Alerts() {
           tenants: (tenants ?? []) as any,
           properties: (properties ?? []) as any,
           entityCountry: currentEntity.country,
+          entityCurrency: currentEntity.currency,
         });
         const finalItems = applyStatuses(computed);
         setItems(finalItems);
@@ -243,7 +244,7 @@ export default function Alerts() {
     [selectedItems],
   );
   const bulkTotal = selectedCollectable.reduce((s, it) => s + (it.amount || 0), 0);
-  const bulkCurrency = selectedCollectable[0]?.currency ?? currentEntity?.currency ?? "EUR";
+  const bulkCurrency = selectedCollectable[0]?.currency ?? currentEntity?.currency ?? FALLBACK_UI_CURRENCY;
 
   // FREE vs PRO — bulk actions are PRO-only
   const bulkCollectGate = useFeatureGate("bulk_collect");

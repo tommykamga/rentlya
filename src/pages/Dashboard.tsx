@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useEntity } from "@/contexts/EntityContext";
 import PageHeader from "@/components/PageHeader";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, FALLBACK_UI_CURRENCY } from "@/lib/format";
 import {
   TrendingUp,
   TrendingDown,
@@ -75,7 +75,7 @@ type TenantRow = {
 };
 
 export default function Dashboard() {
-  const { currentEntity, loading: entLoading } = useEntity();
+  const { activeEntity, currentEntity, loading: entLoading } = useEntity();
   const { t, lang } = useTranslation();
   const locale = lang === "fr" ? frLocale : enUS;
 
@@ -151,7 +151,7 @@ export default function Dashboard() {
 
   // ======= Per-tenant situations (use full lease history then filter months) =======
   const { tenantRows, totals, monthlyChart, alerts, topLate, trends, ledgerByCurrency, endingLeasesCount } = useMemo(() => {
-    const cur = currentEntity?.currency ?? "USD";
+    const cur = activeEntity?.currency ?? FALLBACK_UI_CURRENCY;
 
     // ===== LedgerEngine V2 — single source of truth for KPIs =====
     // Multi-currency safe: per-currency aggregates (never mixed).
@@ -401,12 +401,12 @@ export default function Dashboard() {
       endingLeasesCount: endingLeases.length,
       ledgerByCurrency,
     };
-  }, [leases, payments, expenses, tenantsMap, propertiesMap, plans, allocations, range, rangeStart, rangeEnd, currentEntity?.currency, t, locale]);
+  }, [leases, payments, expenses, tenantsMap, propertiesMap, plans, allocations, range, rangeStart, rangeEnd, activeEntity?.currency, t, locale]);
 
   if (entLoading) return <DashboardSkeleton />;
-  if (!currentEntity) return null;
+  if (!currentEntity || !activeEntity) return null;
 
-  const cur = currentEntity.currency;
+  const cur = activeEntity.currency;
 
   const alertsSummary =
     criticalCount > 0

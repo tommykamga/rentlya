@@ -12,7 +12,8 @@ import { Banknote, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, FALLBACK_UI_CURRENCY } from "@/lib/format";
+import { useEntity } from "@/contexts/EntityContext";
 import type { ActionItem } from "@/lib/action-center";
 import type { currency_code } from "@/types/db";
 import { track } from "@/lib/analytics/track";
@@ -46,9 +47,10 @@ type Props = {
 };
 
 export default function CollectPaymentSheet({ open, onOpenChange, item, entityId, onSuccess }: Props) {
+  const { activeEntity } = useEntity();
   const due = typeof item?.amount === "number" ? item.amount : 0;
   // Cast strict pour supprimer les `any` côté insert, sans modifier la valeur runtime.
-  const currency = (item?.currency ?? "EUR") as currency_code;
+  const currency = (item?.currency ?? activeEntity?.currency ?? FALLBACK_UI_CURRENCY) as currency_code;
   const [mode, setMode] = useState<"full" | "partial">("full");
   const [amount, setAmount] = useState<string>(String(due || ""));
   const [date, setDate] = useState<string>(format(new Date(), "yyyy-MM-dd"));

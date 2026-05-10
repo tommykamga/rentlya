@@ -1,5 +1,8 @@
 import { currency_code, country_code } from "@/types/db";
 
+/** Devise UI lorsqu’aucune entité active n’est disponible (spec produit). */
+export const FALLBACK_UI_CURRENCY: currency_code = "EUR";
+
 export const COUNTRIES: { code: country_code; name: string; flag: string; currency: currency_code; dial: string; phoneExample: string }[] = [
   { code: "CM", name: "Cameroun", flag: "🇨🇲", currency: "XAF", dial: "+237", phoneExample: "+237 6 12 34 56 78" },
   { code: "FR", name: "France", flag: "🇫🇷", currency: "EUR", dial: "+33", phoneExample: "+33 6 12 34 56 78" },
@@ -10,6 +13,26 @@ export const COUNTRIES: { code: country_code; name: string; flag: string; curren
   { code: "GB", name: "Royaume-Uni", flag: "🇬🇧", currency: "GBP", dial: "+44", phoneExample: "+44 7700 900123" },
   { code: "CH", name: "Suisse", flag: "🇨🇭", currency: "CHF", dial: "+41", phoneExample: "+41 79 123 45 67" },
 ];
+
+/** Devise associée au pays (création entité / onboarding). */
+export function currencyForCountry(code: country_code | null | undefined): currency_code {
+  return COUNTRIES.find((c) => c.code === code)?.currency ?? FALLBACK_UI_CURRENCY;
+}
+
+/**
+ * Devise d’affichage pour un montant lié à un bien : devise du bien si connue,
+ * sinon devise de l’entité active, sinon {@link FALLBACK_UI_CURRENCY}.
+ */
+export function resolveDisplayCurrency(
+  propertyCurrency: currency_code | string | null | undefined,
+  entityCurrency: currency_code | string | null | undefined,
+): currency_code {
+  if (typeof propertyCurrency === "string" && propertyCurrency.trim()) {
+    return propertyCurrency as currency_code;
+  }
+  if (entityCurrency) return entityCurrency as currency_code;
+  return FALLBACK_UI_CURRENCY;
+}
 
 export const CURRENCIES: { code: currency_code; symbol: string; locale: string }[] = [
   { code: "EUR", symbol: "€", locale: "fr-FR" },
@@ -24,14 +47,14 @@ export const CURRENCIES: { code: currency_code; symbol: string; locale: string }
 /**
  * Centralized currency formatter (Sprint i18n).
  * Use this everywhere instead of hard-coded "€" / "$" symbols.
- * Falls back to EUR if currency is null/undefined/unknown.
+ * Falls back to {@link FALLBACK_UI_CURRENCY} if currency is null/undefined/unknown.
  */
 export function formatCurrency(
   amount: number | string | null | undefined,
   currency?: currency_code | string | null,
   locale?: string,
 ): string {
-  const code = (currency as currency_code) || "EUR";
+  const code = (currency as currency_code) || FALLBACK_UI_CURRENCY;
   const cur = CURRENCIES.find((x) => x.code === code);
   const useLocale = locale ?? cur?.locale ?? "fr-FR";
   const n = typeof amount === "string" ? parseFloat(amount) : amount ?? 0;
@@ -57,7 +80,7 @@ export function formatShortCurrency(
   amount: number | string | null | undefined,
   currency?: currency_code | string | null,
 ): string {
-  const code = (currency as currency_code) || "EUR";
+  const code = (currency as currency_code) || FALLBACK_UI_CURRENCY;
   const cur = CURRENCIES.find((x) => x.code === code);
   const symbol = cur?.symbol ?? code;
   const useLocale = cur?.locale ?? "fr-FR";
@@ -85,7 +108,7 @@ function normalizeSpaces(s: string): string {
   return s.replace(/[\u00A0\u202F\u2009]/g, " ");
 }
 
-export function formatMoney(amount: number | string | null | undefined, currency: currency_code = "USD") {
+export function formatMoney(amount: number | string | null | undefined, currency: currency_code = FALLBACK_UI_CURRENCY) {
   const n = typeof amount === "string" ? parseFloat(amount) : amount ?? 0;
   const c = CURRENCIES.find((x) => x.code === currency)!;
   try {
@@ -101,7 +124,7 @@ export function formatMoney(amount: number | string | null | undefined, currency
 }
 
 /** Safe money formatter for PDFs (always uses regular ASCII spaces). */
-export function formatMoneyPdf(amount: number | string | null | undefined, currency: currency_code = "USD") {
+export function formatMoneyPdf(amount: number | string | null | undefined, currency: currency_code = FALLBACK_UI_CURRENCY) {
   return normalizeSpaces(formatMoney(amount, currency));
 }
 

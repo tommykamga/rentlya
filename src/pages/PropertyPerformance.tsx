@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useEntity } from "@/contexts/EntityContext";
 import { useTranslation } from "@/contexts/I18nContext";
 import PageHeader from "@/components/PageHeader";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, FALLBACK_UI_CURRENCY } from "@/lib/format";
 import { computeFinancials } from "@/lib/financial-engine";
 import { computePerformanceScore, gradeBadgeClass } from "@/lib/property-score";
 import {
@@ -423,7 +423,7 @@ export default function PropertyPerformance() {
     return <div className="p-6 text-center text-muted-foreground">{t("common.notFound")}</div>;
   }
 
-  const cur = normalizeCurrency(property.currency, currentEntity?.currency ?? "EUR");
+  const cur = normalizeCurrency(property.currency, currentEntity?.currency ?? FALLBACK_UI_CURRENCY);
   const positive = metrics.netCashflow >= 0;
   const performance = computePerformanceScore({
     monthlyCashflow: metrics.netCashflow,
@@ -443,7 +443,7 @@ export default function PropertyPerformance() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-muted-foreground">
               <Sparkles className="h-3 w-3 text-primary" />
-              {t("dashboard.cashflowNet")}
+              {t("dashboardFin.cashflowNet")}
             </div>
             <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-bold ${gradeBadgeClass(performance.grade)}`}>
               <span>{performance.grade}</span>

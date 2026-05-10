@@ -58,7 +58,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 import { generateReceiptPdf, receiptFileName } from "@/lib/pdf";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, FALLBACK_UI_CURRENCY } from "@/lib/format";
 import { type RevisionLike } from "@/lib/rent-revision";
 import { buildEmailBody, buildEmailSubject } from "@/lib/share";
 import type { RepaymentPlan, RepaymentAllocation } from "@/lib/repayment-plans";
@@ -400,7 +400,7 @@ export default function BulkReceipts() {
           propertyCity: l.properties?.city ?? null,
           propertyCountry: l.properties?.country ?? null,
           propertyType: l.properties?.type ?? null,
-          currency: l.properties?.currency ?? (currentEntity.currency as currency_code),
+          currency: (l.properties?.currency ?? currentEntity.currency ?? FALLBACK_UI_CURRENCY) as currency_code,
           periodStart,
           periodEnd,
           amount,

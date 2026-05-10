@@ -144,7 +144,8 @@
     "actionsPending": "{{count}} action(s) à traiter",
     "noUrgentActions": "Aucune action urgente",
     "viewActions": "Voir les actions",
-    "periodEvolution": "Évolution sur la période"
+    "periodEvolution": "Évolution sur la période",
+    "cashflowNet": "Cashflow net"
   },
   "dashboardFin": {
     "title": "Dashboard financier",

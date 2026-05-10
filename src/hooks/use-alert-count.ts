@@ -65,6 +65,7 @@ export function useAlertCount() {
         tenants: (tenants ?? []) as TenantRow[],
         properties: (properties ?? []) as PropertyRow[],
         entityCountry: currentEntity.country,
+        entityCurrency: currentEntity.currency,
       });
       const open = applyStatuses(computed).filter((i) => i.status === "open");
       setCount(open.length);

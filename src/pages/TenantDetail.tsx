@@ -50,7 +50,7 @@ import {
 import { toast } from "sonner";
 import { format, parseISO } from "date-fns";
 import { fr as frLocale } from "date-fns/locale";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, FALLBACK_UI_CURRENCY, resolveDisplayCurrency } from "@/lib/format";
 import { generateReceiptPdf, receiptFileName } from "@/lib/pdf";
 import { generateTenantHistory } from "@/lib/receipts-history";
 import {
@@ -235,13 +235,16 @@ export default function TenantDetail() {
           today,
           plans: plans as any,
           allocations: allocations as any,
-          currencyFallback: (l.properties?.currency as string) ?? "EUR",
+          currencyFallback:
+            (l.properties?.currency as string) ??
+            (currentEntity?.currency as string) ??
+            FALLBACK_UI_CURRENCY,
         },
       );
       map.set(l.id, ll);
     }
     return map;
-  }, [leases, payments, plans, allocations]);
+  }, [leases, payments, plans, allocations, currentEntity?.currency]);
 
   const getLedgerMonthForReceipt = useCallback(
     (r: Receipt): LedgerMonth | null => {
@@ -627,8 +630,9 @@ export default function TenantDetail() {
     }
 
     if (toDebt > 0) {
+      const payCur = resolveDisplayCurrency(target.currency as string | null, currentEntity.currency);
       toast.success(
-        `Paiement réparti : ${toDebt.toLocaleString("fr-FR")} → dette · ${toRent.toLocaleString("fr-FR")} → loyer`,
+        `Paiement réparti : ${formatMoney(toDebt, payCur)} → dette · ${formatMoney(toRent, payCur)} → loyer`,
       );
     } else {
       toast.success(t("receipts.paymentAdded"));
@@ -654,7 +658,10 @@ export default function TenantDetail() {
           today: new Date(),
           plans: plans as any,
           allocations: allocations as any,
-          currencyFallback: (leaseRowForLedger.properties?.currency as string) ?? "EUR",
+          currencyFallback:
+            (leaseRowForLedger.properties?.currency as string) ??
+            (currentEntity?.currency as string) ??
+            FALLBACK_UI_CURRENCY,
         },
       );
       const ps = normalizePeriodStart(r.period_start);
@@ -1019,7 +1026,7 @@ export default function TenantDetail() {
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
           Loyer révisé au {format(parseISO(RENT_REVISION_DATE), "dd/MM/yyyy")} :
           {" +"}
-          {RENT_REVISION_DELTA.toLocaleString("fr-FR")} FCFA
+          {formatMoney(RENT_REVISION_DELTA, "XAF")}
         </div>
       )}
 
@@ -1047,7 +1054,7 @@ export default function TenantDetail() {
           Each amount is shown explicitly so the landlord understands what was
           paid by the tenant vs what came from housing aid (APL/CAF). */}
       {leases.length > 0 && (() => {
-        const cur = (ledger.currency || tenant.properties?.currency || "XAF") as currency_code;
+        const cur = resolveDisplayCurrency(ledger.currency || tenant.properties?.currency, currentEntity?.currency);
         return (
         <div className="card-surface space-y-3 p-4">
           <div className="flex items-center justify-between">
@@ -1241,7 +1248,7 @@ export default function TenantDetail() {
           tenantId={tenant.id}
           leaseId={(leases.find((l) => l.status === "active")?.id ?? leases[0]?.id) ?? null}
           suggestedDebt={ledger.remainingDebt}
-          currency={(tenant.properties?.currency ?? "XAF") as currency_code}
+          currency={resolveDisplayCurrency(tenant.properties?.currency, currentEntity?.currency)}
           onChanged={load}
         />
       )}
@@ -1286,7 +1293,7 @@ export default function TenantDetail() {
               leases[0]?.housing_aid_payee ??
               null) as "landlord" | "tenant" | null
           }
-          currency={(tenant.properties?.currency ?? "XAF") as currency_code}
+          currency={resolveDisplayCurrency(tenant.properties?.currency, currentEntity?.currency)}
         />
       )}
 
@@ -1305,7 +1312,7 @@ export default function TenantDetail() {
           propertyName={tenant.properties?.name ?? ""}
           propertyAddress={tenant.properties?.address ?? null}
           leases={leases as any}
-          currency={(tenant.properties?.currency ?? "XAF") as currency_code}
+          currency={resolveDisplayCurrency(tenant.properties?.currency, currentEntity?.currency)}
         />
       )}
 
@@ -1324,7 +1331,7 @@ export default function TenantDetail() {
               tenantName={tenant.full_name}
               tenantEmail={tenant.email}
               propertyName={tenant.properties?.name ?? null}
-              currency={(tenant.properties?.currency ?? "XAF") as currency_code}
+              currency={resolveDisplayCurrency(tenant.properties?.currency, currentEntity?.currency)}
               leases={leases}
               payments={payments}
               receipts={receipts.map((r) => ({

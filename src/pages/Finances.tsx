@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import { formatMoney, CURRENCIES } from "@/lib/format";
+import { formatMoney, CURRENCIES, FALLBACK_UI_CURRENCY } from "@/lib/format";
 import {
   Wallet, Download, Plus, TrendingUp, TrendingDown,
   ArrowUpRight, ArrowDownRight, AlertTriangle, Sparkles, Receipt, Banknote,
@@ -141,7 +141,7 @@ function asLedgerPayments(rows: PaymentRow[]): LedgerPaymentInput[] {
 }
 
 export default function Finances() {
-  const { currentEntity } = useEntity();
+  const { activeEntity } = useEntity();
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [tab, setTab] = useState<"income" | "expenses">("income");
@@ -151,10 +151,10 @@ export default function Finances() {
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [period, setPeriod] = useState<"monthly" | "yearly">("monthly");
-  const [currencyView, setCurrencyView] = useState<string>(() => "EUR");
+  const [currencyView, setCurrencyView] = useState<string>(() => "");
   const [form, setForm] = useState<FormState>(() => ({
     amount: "",
-    currency: currentEntity?.currency ?? "EUR",
+    currency: activeEntity?.currency ?? FALLBACK_UI_CURRENCY,
     date: format(new Date(), "yyyy-MM-dd"),
     category: "rent",
     property_id: "",
@@ -162,18 +162,18 @@ export default function Finances() {
   }));
 
   const load = useCallback(async () => {
-    if (!currentEntity) return;
+    if (!activeEntity) return;
     setLoading(true);
     const [{ data: p }, { data: e }, { data: pr }] = await Promise.all([
-      supabase.from("payments").select("*, properties(name)").eq("entity_id", currentEntity.id).order("paid_on", { ascending: false }),
-      supabase.from("expenses").select("*, properties(name)").eq("entity_id", currentEntity.id).order("spent_on", { ascending: false }),
-      supabase.from("properties").select("id,name,rent,charges,currency,status").eq("entity_id", currentEntity.id),
+      supabase.from("payments").select("*, properties(name)").eq("entity_id", activeEntity.id).order("paid_on", { ascending: false }),
+      supabase.from("expenses").select("*, properties(name)").eq("entity_id", activeEntity.id).order("spent_on", { ascending: false }),
+      supabase.from("properties").select("id,name,rent,charges,currency,status").eq("entity_id", activeEntity.id),
     ]);
     setPays((p ?? []) as PaymentRow[]);
     setExps((e ?? []) as ExpenseRow[]);
     setProps((pr ?? []) as PropertyRow[]);
     setLoading(false);
-  }, [currentEntity]);
+  }, [activeEntity]);
 
   useEffect(() => {
     void load();
@@ -184,36 +184,48 @@ export default function Finances() {
   // selected currency only (user-controlled), while still showing the full
   // per-currency breakdown tiles below.
   useEffect(() => {
-    const preferred = currentEntity?.currency ?? "EUR";
-    setCurrencyView((cur) => cur || preferred);
-  }, [currentEntity?.currency]);
+    if (!activeEntity) return;
+    const preferred = activeEntity.currency ?? FALLBACK_UI_CURRENCY;
+    setCurrencyView(preferred);
+  }, [activeEntity?.id]);
 
   const availableCurrencies = useMemo(() => {
     const set = new Set<string>();
-    for (const p of pays) set.add((p.currency ?? currentEntity?.currency ?? "EUR") as string);
-    for (const e of exps) set.add((e.currency ?? currentEntity?.currency ?? "EUR") as string);
+    for (const p of pays) set.add((p.currency ?? activeEntity?.currency ?? FALLBACK_UI_CURRENCY) as string);
+    for (const e of exps) set.add((e.currency ?? activeEntity?.currency ?? FALLBACK_UI_CURRENCY) as string);
     return Array.from(set.values()).sort();
-  }, [pays, exps, currentEntity?.currency]);
+  }, [pays, exps, activeEntity?.currency]);
 
   useEffect(() => {
     if (availableCurrencies.length === 0) return;
     if (!availableCurrencies.includes(currencyView)) {
-      setCurrencyView(currentEntity?.currency ?? availableCurrencies[0]);
+      setCurrencyView(activeEntity?.currency ?? availableCurrencies[0]);
     }
-  }, [availableCurrencies, currencyView, currentEntity?.currency]);
+  }, [availableCurrencies, currencyView, activeEntity?.currency]);
 
   const paysView = useMemo(
-    () => pays.filter((p) => ((p.currency ?? currentEntity?.currency ?? "EUR") as string) === currencyView),
-    [pays, currencyView, currentEntity?.currency],
+    () =>
+      pays.filter(
+        (p) => ((p.currency ?? activeEntity?.currency ?? FALLBACK_UI_CURRENCY) as string) === currencyView,
+      ),
+    [pays, currencyView, activeEntity?.currency],
   );
   const expsView = useMemo(
-    () => exps.filter((e) => ((e.currency ?? currentEntity?.currency ?? "EUR") as string) === currencyView),
-    [exps, currencyView, currentEntity?.currency],
+    () =>
+      exps.filter(
+        (e) => ((e.currency ?? activeEntity?.currency ?? FALLBACK_UI_CURRENCY) as string) === currencyView,
+      ),
+    [exps, currencyView, activeEntity?.currency],
   );
 
   useEffect(() => {
     setForm((f) => ({ ...f, category: tab === "income" ? "rent" : "maintenance" }));
   }, [tab]);
+
+  useEffect(() => {
+    if (!activeEntity) return;
+    setForm((f) => ({ ...f, currency: activeEntity.currency ?? FALLBACK_UI_CURRENCY }));
+  }, [activeEntity?.id]);
 
   useEffect(() => {
     const shouldOpenPayment = searchParams.get("type") === "income" && searchParams.has("amount");
@@ -222,21 +234,21 @@ export default function Finances() {
     setForm((f) => ({
       ...f,
       amount: searchParams.get("amount") ?? "",
-      currency: searchParams.get("currency") ?? currentEntity?.currency ?? f.currency ?? "EUR",
+      currency: searchParams.get("currency") ?? activeEntity?.currency ?? f.currency ?? FALLBACK_UI_CURRENCY,
       property_id: searchParams.get("propertyId") ?? "",
       date: format(new Date(), "yyyy-MM-dd"),
       category: "rent",
     }));
     setOpen(true);
     setSearchParams({}, { replace: true });
-  }, [currentEntity?.currency, searchParams, setSearchParams]);
+  }, [activeEntity?.currency, searchParams, setSearchParams]);
 
   const save = async () => {
-    if (!currentEntity || !form.amount) return toast.error(t("finances.amountReq"));
-    const currency = normalizeCurrency(form.currency, currentEntity.currency ?? "EUR") as currency_code;
+    if (!activeEntity || !form.amount) return toast.error(t("finances.amountReq"));
+    const currency = normalizeCurrency(form.currency, activeEntity.currency ?? FALLBACK_UI_CURRENCY) as currency_code;
     const amount = toNumber(form.amount, 0);
     const base = {
-      entity_id: currentEntity.id,
+      entity_id: activeEntity.id,
       amount,
       currency,
       property_id: nullableString(form.property_id),
@@ -292,7 +304,7 @@ export default function Finances() {
     const map = new Map<string, PaymentBreakdown>();
     const groups = new Map<string, PaymentRow[]>();
     for (const p of pays) {
-      const c = (p.currency ?? currentEntity?.currency ?? "EUR") as string;
+      const c = (p.currency ?? activeEntity?.currency ?? FALLBACK_UI_CURRENCY) as string;
       if (!groups.has(c)) groups.set(c, []);
       groups.get(c)!.push(p);
     }
@@ -300,7 +312,7 @@ export default function Finances() {
       map.set(c, computePaymentBreakdown(asLedgerPayments(list)));
     }
     return map;
-  }, [pays, currentEntity?.currency]);
+  }, [pays, activeEntity?.currency]);
 
   // Headline totals for the selected currency view ONLY (never mixed).
   const totals = useMemo(() => {
@@ -406,9 +418,9 @@ export default function Finances() {
       return { id: p.id, name: p.name, currency: p.currency, ...m, perf };
     })
       // Only keep properties of the selected currency to avoid cross-currency ranking.
-      .filter((p) => (p.currency ?? currentEntity?.currency ?? "EUR") === currencyView)
+      .filter((p) => (p.currency ?? activeEntity?.currency ?? FALLBACK_UI_CURRENCY) === currencyView)
       .sort((a, b) => b.netCashflow - a.netCashflow);
-  }, [props, exps, paysView, currencyView, currentEntity?.currency]);
+  }, [props, exps, paysView, currencyView, activeEntity?.currency]);
 
   // Alerts: low profitability or no income recorded for active props
   const alerts = useMemo(() => {
@@ -463,7 +475,7 @@ export default function Finances() {
 
   const list = tab === "income" ? paysView : expsView;
   const dateField = tab === "income" ? "paid_on" : "spent_on";
-  const cur = (currencyView ?? currentEntity?.currency ?? "EUR") as currency_code;
+  const cur = (currencyView || activeEntity?.currency || FALLBACK_UI_CURRENCY) as currency_code;
   const positive = periodMetrics.net >= 0;
   const incomeTabCount = paysView.length;
   const expenseTabCount = expsView.length;
@@ -502,7 +514,7 @@ export default function Finances() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-muted-foreground">
               <Sparkles className="h-3 w-3 text-primary" />
-              {t("dashboard.cashflowNet")}
+              {t("dashboardFin.cashflowNet")}
             </div>
             {availableCurrencies.length > 1 && (
               <div className="flex items-center gap-2">
@@ -734,7 +746,7 @@ export default function Finances() {
             <div className="mt-1 text-sm font-bold text-foreground">{formatMoney(projection.expenses, cur)}</div>
           </div>
           <div className="rounded-xl border border-primary/20 bg-primary-soft p-3">
-            <div className="text-[10px] uppercase tracking-wide text-muted-foreground">{t("dashboard.cashflowNet")}</div>
+            <div className="text-[10px] uppercase tracking-wide text-muted-foreground">{t("dashboardFin.cashflowNet")}</div>
             <div className={`mt-1 text-sm font-bold ${projection.net >= 0 ? "text-success" : "text-destructive"}`}>
               {projection.net >= 0 ? "+" : ""}{formatMoney(projection.net, cur)}
             </div>

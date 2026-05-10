@@ -4,7 +4,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { CURRENCIES, sortedCountries, formatMoney } from "@/lib/format";
+import { CURRENCIES, sortedCountries, formatMoney, FALLBACK_UI_CURRENCY } from "@/lib/format";
 import { useEntity } from "@/contexts/EntityContext";
 import { useTranslation } from "@/contexts/I18nContext";
 import {
@@ -53,7 +53,7 @@ export const emptyPropertyForm = (defaults?: Partial<PropertyFormState>): Proper
   rent: "",
   charges: "0",
   deposit: "0",
-  currency: "EUR",
+  currency: FALLBACK_UI_CURRENCY,
   status: "vacant",
   surface_sqm: "",
   rooms: "",

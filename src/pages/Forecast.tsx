@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ComponentType } from "r
 import { supabase } from "@/integrations/supabase/client";
 import { useEntity } from "@/contexts/EntityContext";
 import PageHeader from "@/components/PageHeader";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, FALLBACK_UI_CURRENCY } from "@/lib/format";
 import { useTranslation } from "@/contexts/I18nContext";
 import {
   Loader2,
@@ -281,7 +281,7 @@ export default function Forecast() {
       let aidTracked = false;
       let propName = "";
       let propId = "";
-      let leaseCurrency = currentEntity?.currency ?? "EUR";
+      let leaseCurrency = currentEntity?.currency ?? FALLBACK_UI_CURRENCY;
 
       // Score: based on past months across all this tenant's leases
       let scoreAcc = 0;
@@ -438,7 +438,7 @@ export default function Forecast() {
 
   // Build monthly forecast buckets
   const { monthly, totals, mixedCurrencyWarning } = useMemo(() => {
-    const entityCur = currentEntity?.currency ?? "EUR";
+    const entityCur = currentEntity?.currency ?? FALLBACK_UI_CURRENCY;
     const buckets: ForecastMonthRow[] = [];
     for (let i = 0; i < months; i++) {
       const d = addMonths(startOfMonth(new Date()), i);

@@ -26,6 +26,7 @@ import {
   type LedgerPaymentInput,
 } from "./finance/ledgerEngine";
 import type { RepaymentPlan, RepaymentAllocation } from "./repayment-plans";
+import { FALLBACK_UI_CURRENCY } from "@/lib/format";
 
 export type ArrearsLine = {
   /** YYYY-MM-01 */
@@ -164,7 +165,7 @@ export function buildNoticeBreakdown(args: {
     revisions: revisions ?? undefined,
     plans: plans ?? undefined,
     allocations: allocations ?? undefined,
-    currencyFallback: typeof currency === "string" ? currency : "EUR",
+    currencyFallback: typeof currency === "string" && currency ? currency : FALLBACK_UI_CURRENCY,
   });
 
   const targetIso = ymd(targetMs);

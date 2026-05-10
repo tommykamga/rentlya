@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEntity } from "@/contexts/EntityContext";
 import PageHeader from "@/components/PageHeader";
-import { COUNTRIES } from "@/lib/format";
+import { COUNTRIES, currencyForCountry } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -41,7 +41,7 @@ export default function EntityNew() {
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
-    const currency = COUNTRIES.find(c=>c.code===country)!.currency as currency_code;
+    const currency = currencyForCountry(country);
     setLoading(true);
     const { data, error } = await supabase.from("entities").insert({
       name, country, currency, type, owner_user_id: user.id,

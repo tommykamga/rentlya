@@ -41,7 +41,7 @@ import {
 } from "lucide-react";
 import { format, startOfMonth, endOfMonth } from "date-fns";
 import { toast } from "sonner";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, FALLBACK_UI_CURRENCY } from "@/lib/format";
 import { ListBlockSkeleton } from "@/components/skeletons/PageSkeletons";
 import { generateReceiptPdf, receiptFileName } from "@/lib/pdf";
 import JSZip from "jszip";
@@ -306,7 +306,10 @@ export default function Receipts() {
           today,
           plans: tenantPlans,
           allocations: tenantAllocations,
-          currencyFallback: (l.properties?.currency as string) ?? (currentEntity?.currency as string) ?? "EUR",
+          currencyFallback:
+            (l.properties?.currency as string) ??
+            (currentEntity?.currency as string) ??
+            FALLBACK_UI_CURRENCY,
         });
         totalDue += ledger.expectedTotal;
         cappedCollected += ledger.cappedCollected;
@@ -342,7 +345,10 @@ export default function Receipts() {
         tenantId: tn.id,
         tenantName: tn.full_name,
         propertyName: tn.properties?.name ?? "—",
-        currency: (tn.properties?.currency as string) ?? (currentEntity?.currency as string) ?? "EUR",
+        currency:
+          (tn.properties?.currency as string) ??
+          (currentEntity?.currency as string) ??
+          FALLBACK_UI_CURRENCY,
         totalDue,
         totalPaid: cappedCollected,
         remaining,

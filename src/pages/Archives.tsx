@@ -6,7 +6,7 @@ import EmptyState from "@/components/EmptyState";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Archive, Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { formatMoney, countryFlag } from "@/lib/format";
+import { formatMoney, countryFlag, resolveDisplayCurrency } from "@/lib/format";
 import { useTranslation } from "@/contexts/I18nContext";
 
 export default function Archives() {
@@ -53,7 +53,9 @@ export default function Archives() {
            <li key={p.id}>
              <Link to={`/properties/${p.id}`} className="card-surface block p-4">
                <div className="font-semibold">{countryFlag(p.country)} {p.name}</div>
-               <div className="text-xs text-muted-foreground">{formatMoney(p.rent, p.currency)}</div>
+               <div className="text-xs text-muted-foreground">
+                 {formatMoney(p.rent, resolveDisplayCurrency(p.currency, currentEntity?.currency))}
+               </div>
              </Link>
            </li>
          ))}

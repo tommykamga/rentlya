@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useEntity } from "@/contexts/EntityContext";
 import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
-import { formatMoney, countryFlag } from "@/lib/format";
+import { formatMoney, countryFlag, resolveDisplayCurrency } from "@/lib/format";
 import { Archive, Banknote, Building2, CalendarRange, LayoutGrid, Percent, Sparkles, TrendingUp } from "lucide-react";
 import { ListBlockSkeleton } from "@/components/skeletons/PageSkeletons";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -154,7 +154,12 @@ export default function Properties() {
                   {!isParent && (
                     <div className="mt-3 flex items-baseline justify-between">
                       <div>
-                        <div className="text-base font-bold">{formatMoney(Number(p.rent) + Number(p.charges), p.currency)}</div>
+                        <div className="text-base font-bold">
+                          {formatMoney(
+                            Number(p.rent) + Number(p.charges),
+                            resolveDisplayCurrency(p.currency, currentEntity?.currency),
+                          )}
+                        </div>
                         <div className="text-[11px] text-muted-foreground">{t("properties.rentCharges")}</div>
                       </div>
                     </div>

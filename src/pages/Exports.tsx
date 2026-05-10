@@ -43,6 +43,7 @@ import {
   type LedgerPaymentInput,
 } from "@/lib/finance/ledgerEngine";
 import type { RepaymentPlan, RepaymentAllocation } from "@/lib/repayment-plans";
+import { FALLBACK_UI_CURRENCY } from "@/lib/format";
 import { useFeatureGate } from "@/lib/billing/usePlan";
 import { Sparkles } from "lucide-react";
 import SocialProof from "@/components/billing/SocialProof";
@@ -404,7 +405,7 @@ export default function Exports() {
                   today: parseISO(r.period_end),
                   plans: plansByTenant.get(tenant.id) ?? undefined,
                   allocations: allocsByTenant.get(tenant.id) ?? undefined,
-                  currencyFallback: prop?.currency ?? "EUR",
+                  currencyFallback: prop?.currency ?? currentEntity.currency ?? FALLBACK_UI_CURRENCY,
                 },
               );
               return getLedgerMonthForPeriod(ledger, r.period_start);
@@ -607,7 +608,7 @@ export default function Exports() {
               today: endDate,
               plans: tenantPlans,
               allocations: tenantAllocs,
-              currencyFallback: propsById[l.property_id]?.currency ?? "EUR",
+              currencyFallback: propsById[l.property_id]?.currency ?? currentEntity.currency ?? FALLBACK_UI_CURRENCY,
             },
           );
           // Restrict to months in the export range
@@ -729,7 +730,11 @@ export default function Exports() {
               (p) => !p.lease_id || p.lease_id === l.id,
             ),
           ),
-          { plans: tenantPlans, allocations: tenantAllocs, currencyFallback: propsById[l.property_id]?.currency ?? "EUR" },
+          {
+            plans: tenantPlans,
+            allocations: tenantAllocs,
+            currencyFallback: propsById[l.property_id]?.currency ?? currentEntity.currency ?? FALLBACK_UI_CURRENCY,
+          },
         );
           const slot =
             byCurrency.get(ledger.currency) ??

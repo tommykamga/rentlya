@@ -1,3 +1,3 @@
-# Welcome to your Lovable project
+# Rentlya
 
-TODO: Document your project here
+Application Rentlya.

@@ -17,6 +17,7 @@ import {
 } from "@/lib/analytics/mappings";
 import type { LucideIcon } from "lucide-react";
 import type { country_code, currency_code } from "@/types/db";
+import { FALLBACK_UI_CURRENCY } from "@/lib/format";
 import type { TablesInsert } from "@/integrations/supabase/types";
 
 export default function PropertyNew() {
@@ -31,7 +32,7 @@ export default function PropertyNew() {
   const [form, setForm] = useState(() =>
     emptyPropertyForm({
       country: (currentEntity?.country ?? "FR") as country_code,
-      currency: (currentEntity?.currency ?? "EUR") as currency_code,
+      currency: (currentEntity?.currency ?? FALLBACK_UI_CURRENCY) as currency_code,
     }),
   );
 

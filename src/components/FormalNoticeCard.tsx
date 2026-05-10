@@ -47,7 +47,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-import { formatMoney } from "@/lib/format";
+import { formatMoney, FALLBACK_UI_CURRENCY } from "@/lib/format";
 import {
   buildNoticeReference,
   canGenerateNotice,
@@ -231,7 +231,7 @@ export default function FormalNoticeCard(props: Props) {
       properties?: { currency?: string | null } | null;
     };
     const currencyFallback =
-      (row.properties?.currency as string) || (props.currency as string) || "EUR";
+      (row.properties?.currency as string) || (props.currency as string) || FALLBACK_UI_CURRENCY;
     const leaseInput: LedgerLeaseInput = {
       id: row.id,
       tenant_id: row.tenant_id ?? props.tenantId,

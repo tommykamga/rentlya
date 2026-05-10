@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useEntity } from "@/contexts/EntityContext";
 import PageHeader from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
-import { formatMoney, countryFlag, countryName } from "@/lib/format";
+import { formatMoney, countryFlag, countryName, resolveDisplayCurrency } from "@/lib/format";
 import {
   Loader2, Archive, MapPin, Pencil, Plus, Ruler, BedDouble, Bath,
   Layers, Sparkles, Home, Car, Trees, Wind, ChefHat, Building2,
@@ -88,13 +88,21 @@ export default function PropertyDetail() {
       {!isParent && (
         <div className="card-surface p-5">
           <div className="text-xs uppercase tracking-wide text-muted-foreground">{t("properties.monthly")}</div>
-          <div className="mt-1 text-2xl font-bold">{formatMoney(Number(p.rent) + Number(p.charges), p.currency)}</div>
+          <div className="mt-1 text-2xl font-bold">
+            {formatMoney(
+              Number(p.rent) + Number(p.charges),
+              resolveDisplayCurrency(p.currency, currentEntity?.currency),
+            )}
+          </div>
           <div className="mt-1 text-xs text-muted-foreground">
-            {t("properties.rent")} {formatMoney(p.rent, p.currency)} • {t("properties.charges")} {formatMoney(p.charges, p.currency)}
+            {t("properties.rent")}{" "}
+            {formatMoney(p.rent, resolveDisplayCurrency(p.currency, currentEntity?.currency))} • {t("properties.charges")}{" "}
+            {formatMoney(p.charges, resolveDisplayCurrency(p.currency, currentEntity?.currency))}
           </div>
           {pricePerSqm !== null && (
             <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-2.5 py-1 text-xs font-medium text-primary">
-              <Sparkles className="h-3 w-3" /> {formatMoney(pricePerSqm, p.currency)} / m²
+              <Sparkles className="h-3 w-3" />{" "}
+              {formatMoney(pricePerSqm, resolveDisplayCurrency(p.currency, currentEntity?.currency))} / m²
             </div>
           )}
           <div className="mt-3 flex flex-wrap gap-2">
@@ -157,7 +165,7 @@ export default function PropertyDetail() {
             entityId={p.entity_id}
             rent={Number(p.rent) || 0}
             charges={Number(p.charges) || 0}
-            currency={p.currency}
+            currency={resolveDisplayCurrency(p.currency, currentEntity?.currency)}
           />
           <Button
             variant="outline"
@@ -198,7 +206,12 @@ export default function PropertyDetail() {
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-sm font-semibold">{formatMoney(Number(c.rent) + Number(c.charges), c.currency)}</div>
+                      <div className="text-sm font-semibold">
+                        {formatMoney(
+                          Number(c.rent) + Number(c.charges),
+                          resolveDisplayCurrency(c.currency, currentEntity?.currency),
+                        )}
+                      </div>
                       <span className={`stat-pill text-[10px] ${c.status === "occupied" ? "bg-success/10 text-success" : c.status === "vacant" ? "bg-warning/10 text-warning" : "bg-muted text-muted-foreground"}`}>
                         {t(`properties.statuses.${c.status}`)}
                       </span>

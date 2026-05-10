@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, resolveDisplayCurrency } from "@/lib/format";
 import { Banknote, CalendarRange, FileText, Pencil } from "lucide-react";
 import { ListPageSkeleton } from "@/components/skeletons/PageSkeletons";
 import { toast } from "sonner";
@@ -155,7 +155,12 @@ export default function Leases() {
                  <div className="mt-1 text-xs text-muted-foreground">{l.start_date} → {l.end_date ?? "—"}</div>
                </div>
                <div className="text-right">
-                 <div className="font-bold">{formatMoney(Number(l.rent)+Number(l.charges), l.properties?.currency)}</div>
+                 <div className="font-bold">
+                   {formatMoney(
+                     Number(l.rent) + Number(l.charges),
+                     resolveDisplayCurrency(l.properties?.currency, currentEntity.currency),
+                   )}
+                 </div>
                  <div className="mt-1 flex justify-end gap-1">
                    <Button asChild variant="ghost" size="sm" className="h-7 text-xs">
                      <Link to={`/leases/${l.id}/edit`}><Pencil className="mr-1 h-3 w-3" />{t("leases.edit")}</Link>

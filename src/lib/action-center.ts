@@ -12,6 +12,7 @@
 //  - picks the best contact channel (whatsapp / email / sms),
 //  - persists per-action status in localStorage.
 
+import { FALLBACK_UI_CURRENCY } from "@/lib/format";
 import { computeLeaseLedger, type LedgerLeaseInput } from "./finance/ledgerEngine";
 
 export type ActionType =
@@ -120,8 +121,17 @@ export type ActionEngineInput = {
   properties: PropertyRow[];
   /** Country code of the active entity (used to bias contact channel). */
   entityCountry?: string | null;
+  /** Devise de l’entité active (fallback si `property.currency` absent / incohérent). */
+  entityCurrency?: string | null;
   today?: Date;
 };
+
+function propertyDisplayCurrency(prop: PropertyRow, entityCurrency?: string | null): string {
+  const c = prop.currency;
+  if (typeof c === "string" && c.trim()) return c;
+  if (entityCurrency && String(entityCurrency).trim()) return String(entityCurrency);
+  return FALLBACK_UI_CURRENCY;
+}
 
 const num = (v: number | string | null | undefined) =>
   typeof v === "string" ? parseFloat(v) || 0 : v ?? 0;
@@ -200,7 +210,7 @@ export function computeActionItems(input: ActionEngineInput): ActionItem[] {
           category: p.category,
           lease_id: p.lease_id,
         })),
-      { today, currencyFallback: property.currency },
+      { today, currencyFallback: propertyDisplayCurrency(property, input.entityCurrency) },
     );
 
     // Only past months with remaining > 0 count as unpaid.
@@ -246,7 +256,7 @@ export function computeActionItems(input: ActionEngineInput): ActionItem[] {
         tenantName: tenant?.full_name,
         leaseId: lease.id,
         amount: totalDebt,
-        currency: property.currency,
+        currency: propertyDisplayCurrency(property, input.entityCurrency),
         dueDate: firstUnpaidDueDate.toISOString().slice(0, 10),
         daysToDue: -overdueDays,
         unpaidMonths,
@@ -300,7 +310,7 @@ export function computeActionItems(input: ActionEngineInput): ActionItem[] {
           tenantName: tenant?.full_name,
           leaseId: lease.id,
           amount: num(p.amount),
-          currency: property.currency,
+          currency: propertyDisplayCurrency(property, input.entityCurrency),
           ctaHint: "generate_receipt",
         });
       }
@@ -337,7 +347,7 @@ export function computeActionItems(input: ActionEngineInput): ActionItem[] {
         tenantName: tenant?.full_name,
         leaseId: lease?.id,
         amount: lease ? num(lease.rent) + num(lease.charges) : num(prop.rent) + num(prop.charges),
-        currency: prop.currency,
+        currency: propertyDisplayCurrency(prop, input.entityCurrency),
         ctaHint: "add_payment",
         contactChannel: pickContactChannel(tenant, input.entityCountry),
         tenantPhone: tenant?.phone ?? null,
@@ -368,7 +378,7 @@ export function computeActionItems(input: ActionEngineInput): ActionItem[] {
         detail: `Rentabilité actuelle : ${profitability.toFixed(1)}% (cible > 5%)`,
         propertyId: prop.id,
         propertyName: prop.name,
-        currency: prop.currency,
+        currency: propertyDisplayCurrency(prop, input.entityCurrency),
         amount: net,
         ctaHint: "analyze",
       });

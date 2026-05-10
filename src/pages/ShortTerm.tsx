@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { CURRENCIES, formatMoney } from "@/lib/format";
+import { CURRENCIES, formatMoney, FALLBACK_UI_CURRENCY } from "@/lib/format";
 import { Loader2, BedDouble, CalendarDays, TrendingUp, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { differenceInDays } from "date-fns";
@@ -24,7 +24,7 @@ export default function ShortTerm() {
   const [form, setForm] = useState<any>({
     property_id: "", guest_name: "", guest_contact: "",
     check_in: "", check_out: "", price_per_night: "", cleaning_fee: "0",
-    platform: "", commission: "0", currency: currentEntity?.currency ?? "EUR", note: "",
+    platform: "", commission: "0", currency: currentEntity?.currency ?? FALLBACK_UI_CURRENCY, note: "",
   });
 
   const load = async () => {
@@ -37,6 +37,11 @@ export default function ShortTerm() {
     setItems(b ?? []); setProps(p ?? []); setLoading(false);
   };
   useEffect(() => { load(); }, [currentEntity?.id]);
+
+  useEffect(() => {
+    if (!currentEntity) return;
+    setForm((f) => ({ ...f, currency: currentEntity.currency ?? FALLBACK_UI_CURRENCY }));
+  }, [currentEntity?.id]);
 
   const save = async () => {
     if (!currentEntity || !form.property_id || !form.check_in || !form.check_out || !form.price_per_night) {

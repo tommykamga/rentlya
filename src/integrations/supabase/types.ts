@@ -10,10 +10,73 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.1"
+  }
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
   }
   public: {
     Tables: {
+      AuditLog: {
+        Row: {
+          action: string
+          createdAt: string
+          details: string | null
+          entity: string | null
+          entityId: string | null
+          id: string
+          userId: string | null
+        }
+        Insert: {
+          action: string
+          createdAt?: string
+          details?: string | null
+          entity?: string | null
+          entityId?: string | null
+          id: string
+          userId?: string | null
+        }
+        Update: {
+          action?: string
+          createdAt?: string
+          details?: string | null
+          entity?: string | null
+          entityId?: string | null
+          id?: string
+          userId?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "AuditLog_userId_fkey"
+            columns: ["userId"]
+            isOneToOne: false
+            referencedRelation: "User"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bulk_send_logs: {
         Row: {
           channel: string
@@ -59,9 +122,62 @@ export type Database = {
         }
         Relationships: []
       }
+      Contact: {
+        Row: {
+          address: string | null
+          companyName: string
+          contactPerson: string | null
+          createdAt: string
+          email: string | null
+          id: string
+          mobilePhone: string | null
+          niu: string | null
+          officePhone: string | null
+          priceTier: Database["public"]["Enums"]["PriceTier"]
+          rc: string | null
+          type: string
+          updatedAt: string
+          website: string | null
+        }
+        Insert: {
+          address?: string | null
+          companyName: string
+          contactPerson?: string | null
+          createdAt?: string
+          email?: string | null
+          id: string
+          mobilePhone?: string | null
+          niu?: string | null
+          officePhone?: string | null
+          priceTier?: Database["public"]["Enums"]["PriceTier"]
+          rc?: string | null
+          type?: string
+          updatedAt: string
+          website?: string | null
+        }
+        Update: {
+          address?: string | null
+          companyName?: string
+          contactPerson?: string | null
+          createdAt?: string
+          email?: string | null
+          id?: string
+          mobilePhone?: string | null
+          niu?: string | null
+          officePhone?: string | null
+          priceTier?: Database["public"]["Enums"]["PriceTier"]
+          rc?: string | null
+          type?: string
+          updatedAt?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
       documents: {
         Row: {
           created_at: string
+          deleted_at: string | null
+          deleted_by: string | null
           entity_id: string
           file_url: string
           id: string
@@ -74,6 +190,8 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
           entity_id: string
           file_url: string
           id?: string
@@ -86,6 +204,8 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
           entity_id?: string
           file_url?: string
           id?: string
@@ -127,8 +247,95 @@ export type Database = {
           },
         ]
       }
+      edge_function_daily_usage: {
+        Row: {
+          count: number
+          created_at: string
+          entity_id: string
+          function_name: string
+          id: string
+          updated_at: string
+          usage_date: string
+        }
+        Insert: {
+          count?: number
+          created_at?: string
+          entity_id: string
+          function_name: string
+          id?: string
+          updated_at?: string
+          usage_date?: string
+        }
+        Update: {
+          count?: number
+          created_at?: string
+          entity_id?: string
+          function_name?: string
+          id?: string
+          updated_at?: string
+          usage_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "edge_function_daily_usage_entity_id_fkey"
+            columns: ["entity_id"]
+            isOneToOne: false
+            referencedRelation: "entities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      Employee: {
+        Row: {
+          createdAt: string
+          endDate: string | null
+          firstName: string
+          id: string
+          lastName: string
+          monthlySalary: number
+          profile: Database["public"]["Enums"]["JobTitle"]
+          startDate: string
+          updatedAt: string
+          userId: string | null
+        }
+        Insert: {
+          createdAt?: string
+          endDate?: string | null
+          firstName: string
+          id: string
+          lastName: string
+          monthlySalary?: number
+          profile: Database["public"]["Enums"]["JobTitle"]
+          startDate?: string
+          updatedAt: string
+          userId?: string | null
+        }
+        Update: {
+          createdAt?: string
+          endDate?: string | null
+          firstName?: string
+          id?: string
+          lastName?: string
+          monthlySalary?: number
+          profile?: Database["public"]["Enums"]["JobTitle"]
+          startDate?: string
+          updatedAt?: string
+          userId?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "Employee_userId_fkey"
+            columns: ["userId"]
+            isOneToOne: false
+            referencedRelation: "User"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       entities: {
         Row: {
+          archived_at: string | null
+          archived_by: string | null
           contact_email: string | null
           contact_phone: string | null
           country: Database["public"]["Enums"]["country_code"]
@@ -141,6 +348,8 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          archived_at?: string | null
+          archived_by?: string | null
           contact_email?: string | null
           contact_phone?: string | null
           country: Database["public"]["Enums"]["country_code"]
@@ -153,6 +362,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          archived_at?: string | null
+          archived_by?: string | null
           contact_email?: string | null
           contact_phone?: string | null
           country?: Database["public"]["Enums"]["country_code"]
@@ -252,9 +463,40 @@ export type Database = {
           },
         ]
       }
+      FinishedProductStock: {
+        Row: {
+          id: string
+          quantity: number
+          updatedAt: string
+          variantId: string
+        }
+        Insert: {
+          id: string
+          quantity?: number
+          updatedAt: string
+          variantId: string
+        }
+        Update: {
+          id?: string
+          quantity?: number
+          updatedAt?: string
+          variantId?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "FinishedProductStock_variantId_fkey"
+            columns: ["variantId"]
+            isOneToOne: false
+            referencedRelation: "ProductVariant"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       formal_notices: {
         Row: {
           amount_due: number
+          cancelled_at: string | null
+          cancelled_by: string | null
           channel: string | null
           created_at: string
           created_by: string | null
@@ -274,6 +516,8 @@ export type Database = {
         }
         Insert: {
           amount_due?: number
+          cancelled_at?: string | null
+          cancelled_by?: string | null
           channel?: string | null
           created_at?: string
           created_by?: string | null
@@ -293,6 +537,8 @@ export type Database = {
         }
         Update: {
           amount_due?: number
+          cancelled_at?: string | null
+          cancelled_by?: string | null
           channel?: string | null
           created_at?: string
           created_by?: string | null
@@ -312,6 +558,39 @@ export type Database = {
         }
         Relationships: []
       }
+      Ingredient: {
+        Row: {
+          costPerUnit: number
+          createdAt: string
+          id: string
+          minThreshold: number
+          name: string
+          stock: number
+          unit: Database["public"]["Enums"]["Unit"]
+          updatedAt: string
+        }
+        Insert: {
+          costPerUnit?: number
+          createdAt?: string
+          id: string
+          minThreshold?: number
+          name: string
+          stock?: number
+          unit: Database["public"]["Enums"]["Unit"]
+          updatedAt: string
+        }
+        Update: {
+          costPerUnit?: number
+          createdAt?: string
+          id?: string
+          minThreshold?: number
+          name?: string
+          stock?: number
+          unit?: Database["public"]["Enums"]["Unit"]
+          updatedAt?: string
+        }
+        Relationships: []
+      }
       invitations: {
         Row: {
           accepted_at: string | null
@@ -319,6 +598,7 @@ export type Database = {
           created_at: string
           email: string
           entity_id: string
+          expires_at: string | null
           id: string
           invited_by: string
           role: Database["public"]["Enums"]["app_role"]
@@ -331,6 +611,7 @@ export type Database = {
           created_at?: string
           email: string
           entity_id: string
+          expires_at?: string | null
           id?: string
           invited_by: string
           role?: Database["public"]["Enums"]["app_role"]
@@ -343,6 +624,7 @@ export type Database = {
           created_at?: string
           email?: string
           entity_id?: string
+          expires_at?: string | null
           id?: string
           invited_by?: string
           role?: Database["public"]["Enums"]["app_role"]
@@ -355,6 +637,47 @@ export type Database = {
             columns: ["entity_id"]
             isOneToOne: false
             referencedRelation: "entities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      Invoice: {
+        Row: {
+          dueDate: string
+          id: string
+          invoiceNumber: string
+          issuedAt: string
+          orderId: string
+          taxAmount: number
+          taxRate: number
+          totalWithTax: number
+        }
+        Insert: {
+          dueDate: string
+          id: string
+          invoiceNumber: string
+          issuedAt?: string
+          orderId: string
+          taxAmount: number
+          taxRate?: number
+          totalWithTax: number
+        }
+        Update: {
+          dueDate?: string
+          id?: string
+          invoiceNumber?: string
+          issuedAt?: string
+          orderId?: string
+          taxAmount?: number
+          taxRate?: number
+          totalWithTax?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "Invoice_orderId_fkey"
+            columns: ["orderId"]
+            isOneToOne: false
+            referencedRelation: "Order"
             referencedColumns: ["id"]
           },
         ]
@@ -405,6 +728,8 @@ export type Database = {
       }
       leases: {
         Row: {
+          archived_at: string | null
+          archived_by: string | null
           charges: number
           contract_url: string | null
           created_at: string
@@ -431,6 +756,8 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          archived_at?: string | null
+          archived_by?: string | null
           charges?: number
           contract_url?: string | null
           created_at?: string
@@ -457,6 +784,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          archived_at?: string | null
+          archived_by?: string | null
           charges?: number
           contract_url?: string | null
           created_at?: string
@@ -512,11 +841,14 @@ export type Database = {
           created_at: string
           entity_id: string
           error: string | null
+          error_code: string | null
           id: string
           lease_id: string | null
           period_start: string
           receipt_id: string
           recipient: string | null
+          recipient_hash: string | null
+          recipient_masked: string | null
           status: string
           tenant_id: string
           triggered_by: string
@@ -527,11 +859,14 @@ export type Database = {
           created_at?: string
           entity_id: string
           error?: string | null
+          error_code?: string | null
           id?: string
           lease_id?: string | null
           period_start: string
           receipt_id: string
           recipient?: string | null
+          recipient_hash?: string | null
+          recipient_masked?: string | null
           status?: string
           tenant_id: string
           triggered_by?: string
@@ -542,17 +877,142 @@ export type Database = {
           created_at?: string
           entity_id?: string
           error?: string | null
+          error_code?: string | null
           id?: string
           lease_id?: string | null
           period_start?: string
           receipt_id?: string
           recipient?: string | null
+          recipient_hash?: string | null
+          recipient_masked?: string | null
           status?: string
           tenant_id?: string
           triggered_by?: string
           user_id?: string | null
         }
         Relationships: []
+      }
+      Order: {
+        Row: {
+          contactId: string
+          createdAt: string
+          id: string
+          status: Database["public"]["Enums"]["OrderStatus"]
+          totalAmount: number
+          updatedAt: string
+          userId: string | null
+        }
+        Insert: {
+          contactId: string
+          createdAt?: string
+          id: string
+          status?: Database["public"]["Enums"]["OrderStatus"]
+          totalAmount: number
+          updatedAt: string
+          userId?: string | null
+        }
+        Update: {
+          contactId?: string
+          createdAt?: string
+          id?: string
+          status?: Database["public"]["Enums"]["OrderStatus"]
+          totalAmount?: number
+          updatedAt?: string
+          userId?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "Order_contactId_fkey"
+            columns: ["contactId"]
+            isOneToOne: false
+            referencedRelation: "Contact"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "Order_userId_fkey"
+            columns: ["userId"]
+            isOneToOne: false
+            referencedRelation: "User"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      OrderItem: {
+        Row: {
+          id: string
+          orderId: string
+          quantity: number
+          total: number
+          unitPrice: number
+          variantId: string
+        }
+        Insert: {
+          id: string
+          orderId: string
+          quantity: number
+          total: number
+          unitPrice: number
+          variantId: string
+        }
+        Update: {
+          id?: string
+          orderId?: string
+          quantity?: number
+          total?: number
+          unitPrice?: number
+          variantId?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "OrderItem_orderId_fkey"
+            columns: ["orderId"]
+            isOneToOne: false
+            referencedRelation: "Order"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "OrderItem_variantId_fkey"
+            columns: ["variantId"]
+            isOneToOne: false
+            referencedRelation: "ProductVariant"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      Payment: {
+        Row: {
+          amount: number
+          id: string
+          method: Database["public"]["Enums"]["PaymentMethod"]
+          orderId: string
+          paidAt: string
+          reference: string | null
+        }
+        Insert: {
+          amount: number
+          id: string
+          method: Database["public"]["Enums"]["PaymentMethod"]
+          orderId: string
+          paidAt?: string
+          reference?: string | null
+        }
+        Update: {
+          amount?: number
+          id?: string
+          method?: Database["public"]["Enums"]["PaymentMethod"]
+          orderId?: string
+          paidAt?: string
+          reference?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "Payment_orderId_fkey"
+            columns: ["orderId"]
+            isOneToOne: false
+            referencedRelation: "Order"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       payments: {
         Row: {
@@ -571,6 +1031,8 @@ export type Database = {
           property_id: string | null
           receipt_id: string | null
           tenant_id: string | null
+          voided_at: string | null
+          voided_by: string | null
         }
         Insert: {
           amount: number
@@ -588,6 +1050,8 @@ export type Database = {
           property_id?: string | null
           receipt_id?: string | null
           tenant_id?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
         }
         Update: {
           amount?: number
@@ -605,6 +1069,8 @@ export type Database = {
           property_id?: string | null
           receipt_id?: string | null
           tenant_id?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
         }
         Relationships: [
           {
@@ -640,6 +1106,109 @@ export type Database = {
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      Product: {
+        Row: {
+          createdAt: string
+          description: string | null
+          id: string
+          name: string
+          updatedAt: string
+        }
+        Insert: {
+          createdAt?: string
+          description?: string | null
+          id: string
+          name: string
+          updatedAt: string
+        }
+        Update: {
+          createdAt?: string
+          description?: string | null
+          id?: string
+          name?: string
+          updatedAt?: string
+        }
+        Relationships: []
+      }
+      ProductionBatch: {
+        Row: {
+          createdAt: string
+          date: string
+          expirationDate: string | null
+          id: string
+          quantity: number
+          updatedAt: string
+          variantId: string
+        }
+        Insert: {
+          createdAt?: string
+          date?: string
+          expirationDate?: string | null
+          id: string
+          quantity: number
+          updatedAt: string
+          variantId: string
+        }
+        Update: {
+          createdAt?: string
+          date?: string
+          expirationDate?: string | null
+          id?: string
+          quantity?: number
+          updatedAt?: string
+          variantId?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ProductionBatch_variantId_fkey"
+            columns: ["variantId"]
+            isOneToOne: false
+            referencedRelation: "ProductVariant"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ProductVariant: {
+        Row: {
+          createdAt: string
+          format: Database["public"]["Enums"]["ProductFormat"]
+          id: string
+          price: number
+          priceVip: number | null
+          priceWholesale: number | null
+          productId: string
+          updatedAt: string
+        }
+        Insert: {
+          createdAt?: string
+          format: Database["public"]["Enums"]["ProductFormat"]
+          id: string
+          price?: number
+          priceVip?: number | null
+          priceWholesale?: number | null
+          productId: string
+          updatedAt: string
+        }
+        Update: {
+          createdAt?: string
+          format?: Database["public"]["Enums"]["ProductFormat"]
+          id?: string
+          price?: number
+          priceVip?: number | null
+          priceWholesale?: number | null
+          productId?: string
+          updatedAt?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ProductVariant_productId_fkey"
+            columns: ["productId"]
+            isOneToOne: false
+            referencedRelation: "Product"
             referencedColumns: ["id"]
           },
         ]
@@ -788,6 +1357,8 @@ export type Database = {
           arrears_breakdown: Json | null
           arrears_total: number | null
           auto_generated: boolean
+          cancelled_at: string | null
+          cancelled_by: string | null
           created_at: string
           currency: Database["public"]["Enums"]["currency_code"]
           custom_message: string | null
@@ -813,6 +1384,8 @@ export type Database = {
           arrears_breakdown?: Json | null
           arrears_total?: number | null
           auto_generated?: boolean
+          cancelled_at?: string | null
+          cancelled_by?: string | null
           created_at?: string
           currency: Database["public"]["Enums"]["currency_code"]
           custom_message?: string | null
@@ -838,6 +1411,8 @@ export type Database = {
           arrears_breakdown?: Json | null
           arrears_total?: number | null
           auto_generated?: boolean
+          cancelled_at?: string | null
+          cancelled_by?: string | null
           created_at?: string
           currency?: Database["public"]["Enums"]["currency_code"]
           custom_message?: string | null
@@ -889,6 +1464,74 @@ export type Database = {
           },
         ]
       }
+      Recipe: {
+        Row: {
+          createdAt: string
+          id: string
+          updatedAt: string
+          variantId: string
+          yield: number
+        }
+        Insert: {
+          createdAt?: string
+          id: string
+          updatedAt: string
+          variantId: string
+          yield: number
+        }
+        Update: {
+          createdAt?: string
+          id?: string
+          updatedAt?: string
+          variantId?: string
+          yield?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "Recipe_variantId_fkey"
+            columns: ["variantId"]
+            isOneToOne: false
+            referencedRelation: "ProductVariant"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      RecipeItem: {
+        Row: {
+          id: string
+          ingredientId: string
+          quantity: number
+          recipeId: string
+        }
+        Insert: {
+          id: string
+          ingredientId: string
+          quantity: number
+          recipeId: string
+        }
+        Update: {
+          id?: string
+          ingredientId?: string
+          quantity?: number
+          recipeId?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "RecipeItem_ingredientId_fkey"
+            columns: ["ingredientId"]
+            isOneToOne: false
+            referencedRelation: "Ingredient"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "RecipeItem_recipeId_fkey"
+            columns: ["recipeId"]
+            isOneToOne: false
+            referencedRelation: "Recipe"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reminder_logs: {
         Row: {
           channel: string
@@ -896,16 +1539,22 @@ export type Database = {
           currency: string | null
           entity_id: string
           error: string | null
+          error_code: string | null
           id: string
           lease_id: string | null
           level: number
           message: string | null
+          message_hash: string | null
           period_start: string
           receipt_id: string | null
           recipient: string | null
+          recipient_hash: string | null
+          recipient_masked: string | null
           remaining_amount: number | null
           status: string
           subject: string | null
+          subject_hash: string | null
+          template_key: string | null
           tenant_id: string
           triggered_by: string
         }
@@ -915,16 +1564,22 @@ export type Database = {
           currency?: string | null
           entity_id: string
           error?: string | null
+          error_code?: string | null
           id?: string
           lease_id?: string | null
           level: number
           message?: string | null
+          message_hash?: string | null
           period_start: string
           receipt_id?: string | null
           recipient?: string | null
+          recipient_hash?: string | null
+          recipient_masked?: string | null
           remaining_amount?: number | null
           status?: string
           subject?: string | null
+          subject_hash?: string | null
+          template_key?: string | null
           tenant_id: string
           triggered_by?: string
         }
@@ -934,16 +1589,22 @@ export type Database = {
           currency?: string | null
           entity_id?: string
           error?: string | null
+          error_code?: string | null
           id?: string
           lease_id?: string | null
           level?: number
           message?: string | null
+          message_hash?: string | null
           period_start?: string
           receipt_id?: string | null
           recipient?: string | null
+          recipient_hash?: string | null
+          recipient_masked?: string | null
           remaining_amount?: number | null
           status?: string
           subject?: string | null
+          subject_hash?: string | null
+          template_key?: string | null
           tenant_id?: string
           triggered_by?: string
         }
@@ -1060,6 +1721,8 @@ export type Database = {
           note: string | null
           payment_id: string | null
           plan_id: string
+          voided_at: string | null
+          voided_by: string | null
         }
         Insert: {
           allocated_on?: string
@@ -1070,6 +1733,8 @@ export type Database = {
           note?: string | null
           payment_id?: string | null
           plan_id: string
+          voided_at?: string | null
+          voided_by?: string | null
         }
         Update: {
           allocated_on?: string
@@ -1080,6 +1745,8 @@ export type Database = {
           note?: string | null
           payment_id?: string | null
           plan_id?: string
+          voided_at?: string | null
+          voided_by?: string | null
         }
         Relationships: [
           {
@@ -1093,6 +1760,8 @@ export type Database = {
       }
       repayment_plans: {
         Row: {
+          archived_at: string | null
+          archived_by: string | null
           created_at: string
           created_by: string | null
           end_date: string | null
@@ -1109,6 +1778,8 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          archived_at?: string | null
+          archived_by?: string | null
           created_at?: string
           created_by?: string | null
           end_date?: string | null
@@ -1125,6 +1796,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          archived_at?: string | null
+          archived_by?: string | null
           created_at?: string
           created_by?: string | null
           end_date?: string | null
@@ -1211,8 +1884,102 @@ export type Database = {
           },
         ]
       }
+      StockMovement: {
+        Row: {
+          createdAt: string
+          id: string
+          ingredientId: string | null
+          quantity: number
+          reason: string | null
+          type: string
+        }
+        Insert: {
+          createdAt?: string
+          id: string
+          ingredientId?: string | null
+          quantity: number
+          reason?: string | null
+          type: string
+        }
+        Update: {
+          createdAt?: string
+          id?: string
+          ingredientId?: string | null
+          quantity?: number
+          reason?: string | null
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "StockMovement_ingredientId_fkey"
+            columns: ["ingredientId"]
+            isOneToOne: false
+            referencedRelation: "Ingredient"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      Task: {
+        Row: {
+          assigneeId: string | null
+          createdAt: string
+          description: string | null
+          dueDate: string | null
+          id: string
+          label: string
+          priority: string
+          status: string
+          title: string
+          updatedAt: string
+          userId: string
+        }
+        Insert: {
+          assigneeId?: string | null
+          createdAt?: string
+          description?: string | null
+          dueDate?: string | null
+          id: string
+          label?: string
+          priority?: string
+          status?: string
+          title: string
+          updatedAt: string
+          userId: string
+        }
+        Update: {
+          assigneeId?: string | null
+          createdAt?: string
+          description?: string | null
+          dueDate?: string | null
+          id?: string
+          label?: string
+          priority?: string
+          status?: string
+          title?: string
+          updatedAt?: string
+          userId?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "Task_assigneeId_fkey"
+            columns: ["assigneeId"]
+            isOneToOne: false
+            referencedRelation: "User"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "Task_userId_fkey"
+            columns: ["userId"]
+            isOneToOne: false
+            referencedRelation: "User"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tenants: {
         Row: {
+          archived_at: string | null
+          archived_by: string | null
           country: Database["public"]["Enums"]["country_code"] | null
           created_at: string
           deposit: number | null
@@ -1229,6 +1996,8 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          archived_at?: string | null
+          archived_by?: string | null
           country?: Database["public"]["Enums"]["country_code"] | null
           created_at?: string
           deposit?: number | null
@@ -1245,6 +2014,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          archived_at?: string | null
+          archived_by?: string | null
           country?: Database["public"]["Enums"]["country_code"] | null
           created_at?: string
           deposit?: number | null
@@ -1277,11 +2048,61 @@ export type Database = {
           },
         ]
       }
+      User: {
+        Row: {
+          createdAt: string
+          email: string
+          id: string
+          inviteToken: string | null
+          inviteTokenExpiry: string | null
+          isActive: boolean
+          jobTitle: Database["public"]["Enums"]["JobTitle"] | null
+          mustChangePassword: boolean
+          name: string | null
+          password: string
+          phone: string | null
+          role: Database["public"]["Enums"]["Role"]
+          updatedAt: string
+        }
+        Insert: {
+          createdAt?: string
+          email: string
+          id: string
+          inviteToken?: string | null
+          inviteTokenExpiry?: string | null
+          isActive?: boolean
+          jobTitle?: Database["public"]["Enums"]["JobTitle"] | null
+          mustChangePassword?: boolean
+          name?: string | null
+          password: string
+          phone?: string | null
+          role?: Database["public"]["Enums"]["Role"]
+          updatedAt: string
+        }
+        Update: {
+          createdAt?: string
+          email?: string
+          id?: string
+          inviteToken?: string | null
+          inviteTokenExpiry?: string | null
+          isActive?: boolean
+          jobTitle?: Database["public"]["Enums"]["JobTitle"] | null
+          mustChangePassword?: boolean
+          name?: string | null
+          password?: string
+          phone?: string | null
+          role?: Database["public"]["Enums"]["Role"]
+          updatedAt?: string
+        }
+        Relationships: []
+      }
       user_plans: {
         Row: {
           created_at: string
           plan: string
           trial_end: string | null
+          trial_started_at: string | null
+          trial_used_at: string | null
           updated_at: string
           user_id: string
         }
@@ -1289,6 +2110,8 @@ export type Database = {
           created_at?: string
           plan?: string
           trial_end?: string | null
+          trial_started_at?: string | null
+          trial_used_at?: string | null
           updated_at?: string
           user_id: string
         }
@@ -1296,6 +2119,8 @@ export type Database = {
           created_at?: string
           plan?: string
           trial_end?: string | null
+          trial_started_at?: string | null
+          trial_used_at?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -1320,17 +2145,45 @@ export type Database = {
         }
         Returns: boolean
       }
+      increment_edge_function_usage: {
+        Args: {
+          _daily_limit: number
+          _entity_id: string
+          _function_name: string
+          _increment: number
+        }
+        Returns: boolean
+      }
       is_entity_member: {
         Args: { _entity: string; _user: string }
         Returns: boolean
       }
       receipt_paid_amount: { Args: { _receipt: string }; Returns: number }
       receipt_paid_rent_amount: { Args: { _receipt: string }; Returns: number }
+      release_edge_function_lock: {
+        Args: { _lock_key: string }
+        Returns: boolean
+      }
+      remove_entity_member: {
+        Args: { _entity: string; _member_user: string }
+        Returns: Json
+      }
       shares_entity_with: { Args: { _a: string; _b: string }; Returns: boolean }
+      start_trial: { Args: { _days?: number }; Returns: Json }
       tenant_reliability_score: { Args: { _tenant: string }; Returns: number }
+      try_edge_function_lock: { Args: { _lock_key: string }; Returns: boolean }
+      update_entity_member_role: {
+        Args: {
+          _entity: string
+          _member_user: string
+          _new_role: Database["public"]["Enums"]["app_role"]
+        }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "owner" | "manager" | "accountant" | "viewer"
+      ContactType: "CLIENT" | "PROSPECT" | "SUPPLIER" | "DIRECTORY"
       country_code: "CM" | "FR" | "US" | "CA" | "SN" | "CI" | "GB" | "CH"
       currency_code: "XAF" | "EUR" | "USD" | "CAD" | "XOF" | "GBP" | "CHF"
       entity_type: "individual" | "company"
@@ -1342,8 +2195,21 @@ export type Database = {
         | "cleaning"
         | "other"
       invitation_status: "pending" | "accepted" | "revoked"
+      JobTitle:
+        | "GERANT"
+        | "RESP_COMMERCIAL"
+        | "RESP_PROD_QUALITE"
+        | "DECOUPE_PATE"
+        | "CUISSON"
+        | "CONDITIONNEMENT"
       lease_frequency: "monthly" | "weekly" | "nightly"
       lease_status: "active" | "ended" | "archived"
+      OrderStatus:
+        | "PREPARED"
+        | "IN_PROGRESS"
+        | "DELIVERED"
+        | "CANCELLED"
+        | "PAID"
       payment_category:
         | "rent"
         | "deposit"
@@ -1351,10 +2217,15 @@ export type Database = {
         | "seasonal"
         | "other"
         | "aid"
+      PaymentMethod: "CASH" | "MOBILE_MONEY" | "TRANSFER"
+      PriceTier: "STANDARD" | "WHOLESALE" | "VIP"
+      ProductFormat: "PETIT" | "GRAND"
       property_status: "occupied" | "vacant" | "seasonal" | "archived"
       property_type: "apartment" | "house" | "room" | "commercial"
       receipt_status: "draft" | "sent" | "paid"
       receipt_type: "notice" | "receipt"
+      Role: "ADMIN" | "USER"
+      Unit: "KG" | "LITER" | "UNIT" | "PACK"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1480,9 +2351,13 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
   public: {
     Enums: {
       app_role: ["owner", "manager", "accountant", "viewer"],
+      ContactType: ["CLIENT", "PROSPECT", "SUPPLIER", "DIRECTORY"],
       country_code: ["CM", "FR", "US", "CA", "SN", "CI", "GB", "CH"],
       currency_code: ["XAF", "EUR", "USD", "CAD", "XOF", "GBP", "CHF"],
       entity_type: ["individual", "company"],
@@ -1495,13 +2370,33 @@ export const Constants = {
         "other",
       ],
       invitation_status: ["pending", "accepted", "revoked"],
+      JobTitle: [
+        "GERANT",
+        "RESP_COMMERCIAL",
+        "RESP_PROD_QUALITE",
+        "DECOUPE_PATE",
+        "CUISSON",
+        "CONDITIONNEMENT",
+      ],
       lease_frequency: ["monthly", "weekly", "nightly"],
       lease_status: ["active", "ended", "archived"],
+      OrderStatus: [
+        "PREPARED",
+        "IN_PROGRESS",
+        "DELIVERED",
+        "CANCELLED",
+        "PAID",
+      ],
       payment_category: ["rent", "deposit", "fees", "seasonal", "other", "aid"],
+      PaymentMethod: ["CASH", "MOBILE_MONEY", "TRANSFER"],
+      PriceTier: ["STANDARD", "WHOLESALE", "VIP"],
+      ProductFormat: ["PETIT", "GRAND"],
       property_status: ["occupied", "vacant", "seasonal", "archived"],
       property_type: ["apartment", "house", "room", "commercial"],
       receipt_status: ["draft", "sent", "paid"],
       receipt_type: ["notice", "receipt"],
+      Role: ["ADMIN", "USER"],
+      Unit: ["KG", "LITER", "UNIT", "PACK"],
     },
   },
 } as const

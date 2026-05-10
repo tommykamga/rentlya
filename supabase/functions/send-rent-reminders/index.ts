@@ -75,8 +75,6 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
-const RESEND_GATEWAY = "https://connector-gateway.lovable.dev/resend";
-
 type Level = 1 | 2 | 3 | 4 | 5;
 type Channel = "email" | "whatsapp" | "in_app";
 
@@ -213,21 +211,20 @@ function buildHtml(args: {
 }
 
 async function sendResendEmail(opts: {
-  lovableKey: string;
   resendKey: string;
+  from: string;
   to: string;
   subject: string;
   html: string;
 }) {
-  const res = await fetch(`${RESEND_GATEWAY}/emails`, {
+  const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${opts.lovableKey}`,
-      "X-Connection-Api-Key": opts.resendKey,
+      Authorization: `Bearer ${opts.resendKey}`,
     },
     body: JSON.stringify({
-      from: "Rentlya <onboarding@resend.dev>",
+      from: opts.from,
       to: [opts.to],
       subject: opts.subject,
       html: opts.html,
@@ -279,10 +276,10 @@ Deno.serve(async (req) => {
     const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
     const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const CRON_SECRET = Deno.env.get("CRON_SECRET");
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+    const RESEND_FROM = Deno.env.get("RESEND_FROM") ?? "Rentlya <onboarding@resend.dev>";
     const supabase = createClient(SUPABASE_URL, SERVICE_ROLE);
-    const resendReady = Boolean(LOVABLE_API_KEY && RESEND_API_KEY);
+    const resendReady = Boolean(RESEND_API_KEY);
 
     // ===== AUTH GUARD =====
     // Accept either:
@@ -456,8 +453,8 @@ Deno.serve(async (req) => {
         } else {
           try {
             await sendResendEmail({
-              lovableKey: LOVABLE_API_KEY!,
               resendKey: RESEND_API_KEY!,
+              from: RESEND_FROM,
               to: recipient,
               subject: tpl.subject,
               html: buildHtml({
@@ -688,8 +685,8 @@ Deno.serve(async (req) => {
           } else {
             try {
               await sendResendEmail({
-                lovableKey: LOVABLE_API_KEY!,
                 resendKey: RESEND_API_KEY!,
+                from: RESEND_FROM,
                 to: tenant.email,
                 subject: tpl.subject,
                 html: buildHtml({
